@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f8f5">
+  <meta name="description" content="Hayatını küçük görevlerle oyunlaştır.">
+  <title>REAL LIFE RPG</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Real Life RPG ana sayfa">
+        <span class="brand-mark">R</span>
+        <span>REAL LIFE <b>RPG</b></span>
+      </a>
+      <button class="icon-button" id="settingsBtn" aria-label="Ayarlar" title="Ayarlar">⚙</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">PLAYER PROFILE <span class="live-dot"></span></div>
+        <div class="profile-row">
+          <div>
+            <h1 id="rankName">Beginner</h1>
+            <p class="muted" id="levelLabel">LEVEL 1 · Yeni başlangıç</p>
+          </div>
+          <div class="level-orb"><span>LVL</span><strong id="levelNumber">1</strong></div>
+        </div>
+        <div class="xp-meta"><span>EXPERIENCE</span><strong id="xpLabel">0 / 100 XP</strong></div>
+        <div class="progress"><div id="xpBar"></div></div>
+        <div class="stats-grid">
+          <div class="stat"><span>TOPLAM XP</span><strong id="totalXp">0</strong></div>
+          <div class="stat"><span>COIN</span><strong id="coins">0 <small>◈</small></strong></div>
+          <div class="stat"><span>TAMAMLANAN</span><strong id="completedCount">0</strong></div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Ana menü">
+        <button class="tab active" data-view="quests">Görevler</button>
+        <button class="tab" data-view="achievements">Başarımlar</button>
+        <button class="tab" data-view="stats">İstatistik</button>
+      </nav>
+
+      <section id="questsView" class="view active">
+        <div class="section-heading">
+          <div><div class="eyebrow">YOUR JOURNEY</div><h2>Görev panosu</h2></div>
+          <button class="primary-button small" id="addQuestBtn">＋ Görev ekle</button>
+        </div>
+        <div class="filter-row">
+          <button class="filter active" data-filter="all">Tümü</button>
+          <button class="filter" data-filter="main">Main Quest</button>
+          <button class="filter" data-filter="side">Side Quest</button>
+        </div>
+        <div class="quest-section">
+          <div class="quest-title"><span class="quest-icon main-icon">◆</span><h3>Main Quests</h3><span class="section-count" id="mainCount">0</span></div>
+          <div id="mainList" class="quest-list"></div>
+        </div>
+        <div class="quest-section">
+          <div class="quest-title"><span class="quest-icon side-icon">✦</span><h3>Side Quests</h3><span class="section-count" id="sideCount">0</span></div>
+          <div id="sideList" class="quest-list"></div>
+        </div>
+        <div class="empty-hint" id="emptyHint" hidden>Bu kategoride henüz görev yok. Yeni bir görev ekleyebilirsin.</div>
+        <div class="assistant-note">
+          <div class="note-icon">✧</div>
+          <div><strong>Yeni görev mi istiyorsun?</strong><p>ChatGPT'ye “Yeni görevlerimi ver” yaz. Sana seviyene uygun yeni Main ve Side Quest'ler hazırlayayım.</p></div>
+        </div>
+      </section>
+
+      <section id="achievementsView" class="view">
+        <div class="section-heading"><div><div class="eyebrow">MILESTONES</div><h2>Başarımlar</h2></div></div>
+        <div id="achievementList" class="achievement-list"></div>
+      </section>
+
+      <section id="statsView" class="view">
+        <div class="section-heading"><div><div class="eyebrow">PLAYER DATA</div><h2>İstatistiklerin</h2></div></div>
+        <div class="stats-cards">
+          <div class="stat-card"><span>Toplam XP</span><strong id="statsXp">0</strong></div>
+          <div class="stat-card"><span>Kazanılan coin</span><strong id="statsCoins">0</strong></div>
+          <div class="stat-card"><span>Main Quest</span><strong id="statsMain">0</strong></div>
+          <div class="stat-card"><span>Side Quest</span><strong id="statsSide">0</strong></div>
+        </div>
+        <div class="panel">
+          <h3>Oyun geçmişi</h3>
+          <div id="historyList" class="history-list"><p class="muted">Henüz tamamlanan görev yok.</p></div>
+        </div>
+        <div class="panel data-panel">
+          <h3>Verilerini yönet</h3>
+          <p class="muted">İlerlemeni yedekleyebilir veya başka bir cihazda geri yükleyebilirsin.</p>
+          <div class="button-row">
+            <button class="secondary-button" id="exportBtn">Yedeği indir</button>
+            <label class="secondary-button file-label">Yedek yükle<input type="file" id="importInput" accept="application/json"></label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>REAL LIFE RPG <span>·</span> YOUR LIFE, YOUR QUEST</footer>
+  </div>
+
+  <dialog id="questDialog">
+    <form id="questForm" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">NEW MISSION</div><h2>Görev oluştur</h2></div><button type="button" class="close-button" id="closeDialog">×</button></div>
+      <label>Görev adı<input id="questName" maxlength="90" required placeholder="Örn. Yeni bir semt keşfet"></label>
+      <label>Görev türü<select id="questType"><option value="main">Main Quest</option><option value="side" selected>Side Quest</option></select></label>
+      <label>Ödül (XP)<input id="questXp" type="number" min="5" max="500" value="25" required></label>
+      <label>Not (isteğe bağlı)<textarea id="questNote" rows="2" maxlength="180" placeholder="Görevle ilgili küçük bir not..."></textarea></label>
+      <button class="primary-button full" type="submit">Görevi panoya ekle</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <div class="dialog-head"><div><div class="eyebrow">PREFERENCES</div><h2>Ayarlar</h2></div><button class="close-button" id="closeSettings">×</button></div>
+    <p class="muted">Verilerin bu cihazın tarayıcısında saklanır. Tarayıcı verilerini silersen yedeğini kullanarak geri yükleyebilirsin.</p>
+    <button class="secondary-button full" id="installBtn" hidden>Uygulamayı yükle</button>
+    <button class="danger-button full" id="resetBtn">Tüm ilerlemeyi sıfırla</button>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
